@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { List, ListItemButton, ListItemText, Chip, IconButton, Tooltip, } from '@mui/material';
+import { cloneDeep } from 'lodash';
 import EditIcon from '@mui/icons-material/Edit';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -15,7 +16,12 @@ function ProjectTemplateList({
  }) {
   let projectTypeList = null;
   if (templates !== null) {
-    projectTypeList = templates.map((type) => (
+    const templatesCopy = cloneDeep(templates);
+    const createIndex = templatesCopy.findIndex(t => t.id === "STATWRAP-CUSTOM");
+    console.log(createIndex);
+    const createItem = createIndex !== -1 ? templatesCopy.splice(createIndex, 1)[0] : null;
+
+    projectTypeList = templatesCopy.map((type) => (
       <ListItemButton
         selected={
           (selectedTemplate &&
@@ -82,9 +88,31 @@ function ProjectTemplateList({
 
       </ListItemButton>
     ));
+
+    // The "Create New" always goes last
+    if (createItem !== null) {
+      projectTypeList.push(
+        <ListItemButton
+          selected={
+            (selectedTemplate &&
+            createItem.id === selectedTemplate.id &&
+            createItem.version === selectedTemplate.version)
+          }
+          key={createItem.id}
+          onClick={() => onSelect(createItem.id, createItem.version)}
+        >
+          <ListItemText
+            primary={
+              <span>{createItem.name}</span>
+            }
+            secondary={createItem.description}
+          />
+        </ListItemButton>
+      )
+    }
   }
 
-  return <List dense>{projectTypeList}</List>;
+  return <List dense sx={{ width: '100%', overflow: 'auto' }}>{projectTypeList}</List>;
 }
 
 ProjectTemplateList.defaultProps = {
