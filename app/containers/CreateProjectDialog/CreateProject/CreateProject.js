@@ -1,5 +1,5 @@
 import React from 'react';
-import { List, ListItem, ListItemAvatar, ListItemText, Avatar } from '@mui/material';
+import { List, ListItemButton, ListItemAvatar, ListItemText, Avatar } from '@mui/material';
 import NewReleasesIcon from '@mui/icons-material/NewReleases';
 import FolderIcon from '@mui/icons-material/Folder';
 import FileCopyIcon from '@mui/icons-material/FileCopy';
@@ -9,7 +9,7 @@ import Constants from '../../../constants/constants';
 export default function CreateProject(props) {
   return (
     <List>
-      <ListItem button onClick={() => props.onSelect(Constants.ProjectType.NEW_PROJECT_TYPE)}>
+      <ListItemButton onClick={() => props.onSelect(Constants.ProjectType.NEW_PROJECT_TYPE)}>
         <ListItemAvatar>
           <Avatar>
             <NewReleasesIcon />
@@ -19,8 +19,8 @@ export default function CreateProject(props) {
           primary="New Project"
           secondary="Start a new project in a brand new directory"
         />
-      </ListItem>
-      <ListItem button onClick={() => props.onSelect(Constants.ProjectType.EXISTING_PROJECT_TYPE)}>
+      </ListItemButton>
+      <ListItemButton onClick={() => props.onSelect(Constants.ProjectType.EXISTING_PROJECT_TYPE)}>
         <ListItemAvatar>
           <Avatar>
             <FolderIcon />
@@ -30,8 +30,8 @@ export default function CreateProject(props) {
           primary="Existing Directory"
           secondary="Associate a project with an existing directory"
         />
-      </ListItem>
-      <ListItem button onClick={() => props.onSelect(Constants.ProjectType.CLONE_PROJECT_TYPE)}>
+      </ListItemButton>
+      <ListItemButton onClick={() => props.onSelect(Constants.ProjectType.CLONE_PROJECT_TYPE)}>
         <ListItemAvatar>
           <Avatar>
             <FileCopyIcon />
@@ -41,7 +41,7 @@ export default function CreateProject(props) {
           primary="Clone Directory"
           secondary="Create a new project with the same structure as an existing directory"
         />
-      </ListItem>
+      </ListItemButton>
     </List>
   );
 }

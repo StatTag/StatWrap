@@ -312,19 +312,24 @@ describe('services', () => {
         expect(result.template.contents[1].type).toBe('file');
         expect(result.template.contents[1].name).toBe('README.md');
       });
-      it('should skip files in the ignore list (.DS_Store)', () => {
+      it('should skip ignored files and directories at every level before inspecting them', () => {
         fs.accessSync.mockReturnValue(true);
-        fs.readdirSync.mockReturnValue(['.DS_Store', '.git', 'README.md']);
-        const fileStat = {
-          isDirectory: jest.fn(() => false),
-          isSymbolicLink: jest.fn(() => false),
+        mockReaddirForTemplates({
+          '/project': ['.DS_Store', '.git', '.statwrap', 'node_modules', '.gitignore', 'code', 'README.md'],
+          '/project/node_modules': ['package.txt'],
+          '/project/code': ['.git', '.statwrap', 'node_modules', '.Rhistory', 'analysis.R', '.hidden'],
+        });
+        fs.lstatSync.mockImplementation((filePath) => ({
+          isDirectory: () => filePath === path.join('/project', 'code'),
+          isSymbolicLink: () => false,
           size: 100,
-        };
-        fs.lstatSync.mockReturnValue(fileStat);
+        }));
         const result = new ProjectTemplateService().buildTemplateFromFolder('/project');
-        const fileNames = result.template.contents.map((c) => c.name);
-        expect(fileNames).toContain('README.md');
-        expect(fileNames).not.toContain('.DS_Store');
+        expect(result.template.contents.map((c) => c.name)).toEqual(['.gitignore', 'code', 'README.md']);
+        expect(result.template.contents[1].contents.map((c) => c.name)).toEqual(['.Rhistory', 'analysis.R', '.hidden']);
+        expect(result.blockedExtensions).toEqual([]);
+        expect(fs.lstatSync).toHaveBeenCalledTimes(6);
+        expect(fs.readdirSync).toHaveBeenCalledTimes(2);
       });
       it('should detect blocked extensions (.exe, .dll, .sh) and exclude those files', () => {
         fs.accessSync.mockReturnValue(true);

@@ -5,19 +5,27 @@ import TestRenderer, { act } from 'react-test-renderer';
 jest.mock('@mui/material', () => {
   const React = require('react');
   return {
+    Box: ({ children, ...props }) =>
+      React.createElement('mock-box', props, children),
+    Button: ({ children, ...props }) =>
+      React.createElement('mock-button', props, children),
     List: ({ children, ...props }) =>
       React.createElement('mock-list', props, children),
     ListItemButton: ({ children, onClick, selected, ...props }) =>
       React.createElement('mock-list-item-button', { onClick, selected, ...props }, children),
     ListItemText: ({ primary, secondary, ...props }) =>
       React.createElement('mock-list-item-text', { ...props }, primary, secondary),
-    Chip: ({ label, ...props }) =>
-      React.createElement('mock-chip', { label, ...props }),
     IconButton: ({ children, onClick, ...props }) =>
       React.createElement('mock-icon-button', { onClick, ...props }, children),
     Tooltip: ({ children, title, ...props }) =>
       React.createElement('mock-tooltip', { title, ...props }, children),
+    Typography: ({ children, ...props }) =>
+      React.createElement('mock-typography', props, children),
   };
+});
+jest.mock('@mui/icons-material/Add', () => {
+  const React = require('react');
+  return { __esModule: true, default: () => React.createElement('mock-add-icon') };
 });
 jest.mock('@mui/icons-material/Edit', () => {
   const React = require('react');
@@ -53,6 +61,11 @@ const customTemplate = {
 };
 
 const mixedTemplates = [builtInTemplate, customTemplate];
+const createTemplate = {
+  id: 'STATWRAP-CUSTOM',
+  version: '1',
+  name: 'New Custom Template',
+};
 
 describe('components', () => {
   describe('ProjectTemplateList', () => {
@@ -66,23 +79,58 @@ describe('components', () => {
       expect(items.length).toBe(2);
     });
 
-    it('should NOT render a "Custom" chip for built-in templates', () => {
-      const onSelect = jest.fn();
+    it('allows long template names and descriptions to wrap without truncation', () => {
+      const template = {
+        ...customTemplate,
+        name: 'A very long template name',
+        description: `A detailed description ${'longunbrokenword'.repeat(10)}`,
+      };
       const renderer = TestRenderer.create(
-        <ProjectTemplateList templates={[builtInTemplate]} onSelect={onSelect} />,
+        <ProjectTemplateList templates={[template]} onSelect={jest.fn()} />,
       );
-      const chips = renderer.root.findAllByType('mock-chip');
-      expect(chips.length).toBe(0);
+      const text = renderer.root.findByType('mock-list-item-text');
+      expect(text.children).toEqual([template.name, template.description]);
+      expect(text.props.slotProps?.primary?.noWrap).not.toBe(true);
+      expect(text.props.slotProps?.secondary?.noWrap).not.toBe(true);
+      expect(text.props.sx.overflowWrap).toBe('anywhere');
     });
 
-    it('should render a "Custom" chip for templates with isCustom = true', () => {
+    it('groups interleaved templates beneath their respective headers', () => {
       const onSelect = jest.fn();
       const renderer = TestRenderer.create(
-        <ProjectTemplateList templates={[customTemplate]} onSelect={onSelect} />,
+        <ProjectTemplateList templates={[customTemplate, createTemplate, builtInTemplate]} onSelect={onSelect} />,
       );
-      const chips = renderer.root.findAllByType('mock-chip');
-      expect(chips.length).toBe(1);
-      expect(chips[0].props.label).toBe('Custom');
+      const sections = renderer.root.findAllByType('mock-list').slice(1);
+      expect(sections.map((section) => section.props['aria-label'])).toEqual([
+        'Built-in templates', 'My templates',
+      ]);
+      const headings = renderer.root.findAllByType('mock-typography');
+      expect(headings.map((heading) => heading.children[0])).toEqual([
+        'Built-in templates', 'My templates',
+      ]);
+      expect(headings.every((heading) => heading.props.sx.fontWeight === 'bold')).toBe(true);
+      expect(sections.map((section) =>
+        section.findAllByType('mock-list-item-text').map((item) => item.children[0])
+      )).toEqual([['Basic Research'], ['My Lab Template']]);
+    });
+
+    it('keeps the custom section and create action available without custom templates', () => {
+      const onSelect = jest.fn();
+      const renderer = TestRenderer.create(
+        <ProjectTemplateList templates={[builtInTemplate, createTemplate]} onSelect={onSelect} />,
+      );
+      const customSection = renderer.root.findAllByType('mock-list')[2];
+      expect(customSection.props['aria-label']).toBe('My templates');
+      expect(customSection.findAllByType('mock-list-item-button')).toHaveLength(0);
+      act(() => { renderer.root.findByType('mock-button').props.onClick(); });
+      expect(onSelect).toHaveBeenCalledWith(createTemplate.id, createTemplate.version);
+    });
+
+    it('does not offer creation when the creation option is unavailable', () => {
+      const renderer = TestRenderer.create(
+        <ProjectTemplateList templates={[builtInTemplate]} onSelect={jest.fn()} />,
+      );
+      expect(renderer.root.findAllByType('mock-button')).toHaveLength(0);
     });
 
     it('should render Edit, Export, and Delete icon buttons ONLY for custom templates', () => {
@@ -124,6 +172,21 @@ describe('components', () => {
       const item = renderer.root.findByType('mock-list-item-button');
       act(() => { item.props.onClick(); });
       expect(onSelect).toHaveBeenCalledWith('STATWRAP-BASIC', '1');
+    });
+
+    it('preserves selection for custom templates after grouping', () => {
+      const onSelect = jest.fn();
+      const renderer = TestRenderer.create(
+        <ProjectTemplateList
+          templates={[customTemplate, builtInTemplate]}
+          selectedTemplate={{ id: customTemplate.id, version: customTemplate.version }}
+          onSelect={onSelect}
+        />,
+      );
+      const items = renderer.root.findAllByType('mock-list-item-button');
+      expect(items.map((item) => item.props.selected)).toEqual([false, true]);
+      act(() => { items[1].props.onClick(); });
+      expect(onSelect).toHaveBeenCalledWith(customTemplate.id, customTemplate.version);
     });
 
     it('should call onEdit with the full template object when the edit icon is clicked', () => {

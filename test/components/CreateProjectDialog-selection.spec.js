@@ -58,4 +58,12 @@ describe('project creation completion', () => {
     expect(dialog.props.onClose).not.toHaveBeenCalled();
     expect(dialog.setState).toHaveBeenCalledWith({ errorMessage: 'Creation failed' });
   });
+
+  it('opens the custom template builder when the create option is selected', () => {
+    dialog.handleSelectProjectTemplate('STATWRAP-CUSTOM', '1');
+    expect(dialog.setState).toHaveBeenCalledWith({
+      selectedTemplate: { id: 'STATWRAP-CUSTOM', version: '1' },
+      canProgress: true,
+    });
+  });
 });

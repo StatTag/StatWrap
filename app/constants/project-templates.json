@@ -1,11 +1,11 @@
 {
-  "ignore": [".DS_Store", "Thumbs.db"],
+  "ignore": [".DS_Store", "Thumbs.db", ".git", ".statwrap", "node_modules"],
   "templates": [
     {
       "id": "STATWRAP-CUSTOM",
       "version": "1",
-      "name": "Custom Template",
-      "description": "Create your own project structure from an existing directory or import a custom project template"
+      "name": "New Custom Template",
+      "description": "Create your own project template from an existing directory or import a custom project template"
     },
     {
       "id": "STATWRAP-EMPTY",
