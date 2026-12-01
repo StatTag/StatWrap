@@ -4,6 +4,8 @@ StatWrap allows you to create templates for projects, which automate building a 
 
 The template selection screen groups built-in templates separately from your custom templates. Use **Create** in the custom templates section to create or import a template; saved custom templates can also be edited, exported, or deleted there.
 
+When creating a custom template from an existing folder, StatWrap excludes `.statwrap`, `.git`, `node_modules`, `.DS_Store`, and `Thumbs.db` at every level. Other import restrictions, including file type and size limits, still apply.
+
 ## Template Definition
 
 There are a set of pre-defined templates that come packaged with StatWrap. These are defined within the source code in `app/constants/project-types.json`. Each template entry uses the following JSON structure.

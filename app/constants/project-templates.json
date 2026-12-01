@@ -1,5 +1,5 @@
 {
-  "ignore": [".DS_Store", "Thumbs.db"],
+  "ignore": [".DS_Store", "Thumbs.db", ".git", ".statwrap", "node_modules"],
   "templates": [
     {
       "id": "STATWRAP-CUSTOM",
