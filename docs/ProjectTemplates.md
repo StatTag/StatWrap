@@ -2,6 +2,8 @@
 
 StatWrap allows you to create templates for projects, which automate building a specific folder structure. When you create a new project (this is not available for an existing project/directory), the template defines the folder hierarchy that you would like created, and can optionally include some files (e.g., a README). Template application does not overwrite existing destination paths; if a template file or folder collides with an existing path, creation fails.
 
+The template selection screen groups built-in templates separately from your custom templates. Use **Create** in the custom templates section to create or import a template; saved custom templates can also be edited, exported, or deleted there.
+
 ## Template Definition
 
 There are a set of pre-defined templates that come packaged with StatWrap. These are defined within the source code in `app/constants/project-types.json`. Each template entry uses the following JSON structure.

@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { List, ListItemButton, ListItemText, Chip, IconButton, Tooltip, } from '@mui/material';
-import { cloneDeep } from 'lodash';
+import { Box, Button, List, ListItemButton, ListItemText, IconButton, Tooltip, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -13,106 +13,94 @@ function ProjectTemplateList({
   onEdit,
   onExport,
   onDelete
- }) {
-  let projectTypeList = null;
-  if (templates !== null) {
-    const templatesCopy = cloneDeep(templates);
-    const createIndex = templatesCopy.findIndex(t => t.id === "STATWRAP-CUSTOM");
-    console.log(createIndex);
-    const createItem = createIndex !== -1 ? templatesCopy.splice(createIndex, 1)[0] : null;
+}) {
+  const createItem = templates && templates.find((type) => type.id === 'STATWRAP-CUSTOM');
+  const sections = [
+    {
+      title: 'Built-in templates',
+      templates: templates ? templates.filter((type) => !type.isCustom && type.id !== 'STATWRAP-CUSTOM') : [],
+    },
+    {
+      title: 'My templates',
+      templates: templates ? templates.filter((type) => type.isCustom && type.id !== 'STATWRAP-CUSTOM') : [],
+    },
+  ];
 
-    projectTypeList = templatesCopy.map((type) => (
-      <ListItemButton
-        selected={
-          (selectedTemplate &&
-          type.id === selectedTemplate.id &&
-          type.version === selectedTemplate.version)
-        }
-        key={type.id}
-        onClick={() => onSelect(type.id, type.version)}
-      >
-        <ListItemText
-          primary={
-            <span>
-            {type.name}
-            {type.isCustom && (
-                <Chip
-                  label="Custom"
-                  size="small"
-                  sx={{
-                    ml: 1,
-                    height: '20px',
-                    fontSize: '0.7rem',
-                    backgroundColor: '#e8e0f0',
-                    color: '#6b5b7b',
-                  }}
-                />
-              )}
-            </span>
-          }
-          secondary={type.description}
-          />
-
-          {/* Action icons — only for custom templates */}
-        {type.isCustom && (
-          <span
-            onClick={(e) => e.stopPropagation()}
-            style={{ display: 'flex', gap: '2px' }}
+  return (
+    <List dense disablePadding sx={{ width: '100%' }}>
+      {sections.map((section) => (
+        <li key={section.title}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              px: 2,
+              py: 1,
+              bgcolor: 'action.hover',
+              borderBottom: 1,
+              borderColor: 'divider',
+            }}
           >
-            <Tooltip title="Edit">
-              <IconButton
+            <Typography component="span" variant="subtitle2" sx={{ fontWeight: 'bold' }}>
+              {section.title}
+            </Typography>
+            {section.title === 'My templates' && createItem && (
+              <Button
                 size="small"
-                onClick={() => onEdit && onEdit(type)}
+                startIcon={<AddIcon />}
+                sx={{ ml: 'auto', color: '#4e2a84' }}
+                onClick={() => onSelect(createItem.id, createItem.version)}
               >
-                <EditIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Export as ZIP">
-              <IconButton
-                size="small"
-                onClick={() => onExport && onExport(type)}
+                Create
+              </Button>
+            )}
+          </Box>
+          <List dense disablePadding aria-label={section.title}>
+            {section.templates.map((type) => (
+              <ListItemButton
+                selected={
+                  !!selectedTemplate &&
+                  type.id === selectedTemplate.id &&
+                  type.version === selectedTemplate.version
+                }
+                key={`${type.id}-${type.version}`}
+                onClick={() => onSelect(type.id, type.version)}
               >
-                <FileUploadIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Delete">
-              <IconButton
-                size="small"
-                onClick={() => onDelete && onDelete(type)}
-              >
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </span>
-        )}
-
-      </ListItemButton>
-    ));
-
-    // The "Create New" always goes last
-    if (createItem !== null) {
-      projectTypeList.push(
-        <ListItemButton
-          selected={
-            (selectedTemplate &&
-            createItem.id === selectedTemplate.id &&
-            createItem.version === selectedTemplate.version)
-          }
-          key={createItem.id}
-          onClick={() => onSelect(createItem.id, createItem.version)}
-        >
-          <ListItemText
-            primary={
-              <span>{createItem.name}</span>
-            }
-            secondary={createItem.description}
-          />
-        </ListItemButton>
-      )
-    }
-  }
-
-  return <List dense sx={{ width: '100%', overflow: 'auto' }}>{projectTypeList}</List>;
+                <ListItemText
+                  primary={type.name}
+                  secondary={type.description}
+                  sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
+                />
+                {type.isCustom && (
+                  <span
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ display: 'flex', flexShrink: 0, gap: '2px' }}
+                  >
+                    <Tooltip title="Edit">
+                      <IconButton size="small" aria-label="Edit" onClick={() => onEdit && onEdit(type)}>
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Export as ZIP">
+                      <IconButton size="small" aria-label="Export as ZIP" onClick={() => onExport && onExport(type)}>
+                        <FileUploadIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <IconButton size="small" aria-label="Delete" onClick={() => onDelete && onDelete(type)}>
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </span>
+                )}
+              </ListItemButton>
+            ))}
+          </List>
+        </li>
+      ))}
+    </List>
+  );
 }
 
 ProjectTemplateList.defaultProps = {
