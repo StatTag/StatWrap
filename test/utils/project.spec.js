@@ -370,6 +370,61 @@ describe('utils', () => {
     });
 
     describe('getFilteredAssets', () => {
+      it('short-circuits and returns the same object when every filter is on', () => {
+        const assets = {
+          uri: 'root',
+          type: Constants.AssetType.DIRECTORY,
+          children: [
+            { uri: 'file1', type: Constants.AssetType.FILE, contentTypes: ['text'] },
+            {
+              uri: 'dir1',
+              type: Constants.AssetType.DIRECTORY,
+              children: [{ uri: 'file2', type: Constants.AssetType.FILE, contentTypes: [] }],
+            },
+          ],
+        };
+        const filters = [
+          {
+            category: Constants.FilterCategory.ASSET_TYPE,
+            values: [
+              { key: Constants.AssetType.FILE, label: 'File', value: true },
+              { key: Constants.AssetType.DIRECTORY, label: 'Directory', value: true },
+            ],
+          },
+          {
+            category: Constants.FilterCategory.CONTENT_TYPE,
+            values: [{ key: 'text', label: 'text', value: true }],
+          },
+        ];
+
+        // Strict identity: the recursive clone is skipped entirely, not just
+        // deep-equal to the input.
+        expect(ProjectUtil.getFilteredAssets(assets, filters)).toBe(assets);
+      });
+      it('still filters when a single value is switched off', () => {
+        const assets = {
+          uri: 'root',
+          type: Constants.AssetType.DIRECTORY,
+          children: [
+            { uri: 'file1', type: Constants.AssetType.FILE, contentTypes: ['text'] },
+            { uri: 'dir1', type: Constants.AssetType.DIRECTORY, children: [] },
+          ],
+        };
+        const filters = [
+          {
+            category: Constants.FilterCategory.ASSET_TYPE,
+            values: [
+              { key: Constants.AssetType.FILE, label: 'File', value: false },
+              { key: Constants.AssetType.DIRECTORY, label: 'Directory', value: true },
+            ],
+          },
+        ];
+
+        const filtered = ProjectUtil.getFilteredAssets(assets, filters);
+
+        expect(filtered).not.toBe(assets);
+        expect(JSON.stringify(filtered)).not.toContain('file1');
+      });
       it('returns null for null/empty assets', () => {
         expect(ProjectUtil.getFilteredAssets(null, [])).toBeNull();
         expect(ProjectUtil.getFilteredAssets(undefined, [])).toBeNull();
