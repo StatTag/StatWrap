@@ -316,7 +316,15 @@ export default class ProjectUtil {
 
     // Do an extra check to see if we can short-circuit the longer check.  If all of the
     // filters are 'on', then we just return the assets untouched.
-    // TODO ****
+    // Each category below only excludes an asset when a filter value is switched off
+    // (`!v.value`), so with every value on there is nothing to remove and the recursive
+    // traversal plus shallow clone is wasted work.
+    const allFiltersOn = filter.every(
+      (f) => !f.values || f.values.every((value) => value.value),
+    );
+    if (allFiltersOn) {
+      return assets;
+    }
 
     return ProjectUtil._processFiltersForAssetAndDescendants(assets, filter);
   }
