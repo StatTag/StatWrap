@@ -15,6 +15,7 @@
   },
   "license": "MIT",
   "dependencies": {
+    "@electron/remote": "^2.1.2",
     "adm-zip": "^0.6.1",
     "chokidar": "^3.5.3",
     "flexsearch": "^0.7.43"

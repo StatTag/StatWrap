@@ -2,6 +2,11 @@
 # yarn lockfile v1
 
 
+"@electron/remote@^2.1.2":
+  version "2.1.4"
+  resolved "https://registry.npmjs.org/@electron/remote/-/remote-2.1.4.tgz"
+  integrity sha512-5NMDIu9VYoikv5isuGHnuB6Hm3IKWasEvbDxgPYs8yrCICxLiOaucocFz9tYQEokyrqZce6avBFXj0SXuowSiw==
+
 "@types/flexsearch@^0.7.3":
   version "0.7.42"
   resolved "https://registry.yarnpkg.com/@types/flexsearch/-/flexsearch-0.7.42.tgz#4c3a551f4c78db330a9a1d9e419eb8f100f80bbb"
