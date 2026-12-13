@@ -685,6 +685,35 @@ describe('services', () => {
         path: '"test.txt"',
       });
     });
+    it('should retrieve destfile outputs for download.file', () => {
+      let outputs = new RHandler().getOutputs(
+        'test.uri',
+        'download.file("https://example.com/data.csv", "data/raw.csv")',
+      );
+      expect(outputs.length).toEqual(1);
+      expect(outputs[0]).toMatchObject({
+        id: 'download.file - "data/raw.csv"',
+        type: 'data',
+        path: '"data/raw.csv"',
+      });
+
+      outputs = new RHandler().getOutputs(
+        'test.uri',
+        'utils::download.file(destfile = "local.csv", url = "https://example.com/data.csv")',
+      );
+      expect(outputs.length).toEqual(1);
+      expect(outputs[0]).toMatchObject({
+        id: 'download.file - "local.csv"',
+        type: 'data',
+        path: '"local.csv"',
+      });
+
+      outputs = new RHandler().getOutputs(
+        'test.uri',
+        '# download.file("https://example.com/data.csv", "data/raw.csv")',
+      );
+      expect(outputs.length).toEqual(0);
+    });
     describe('getInputs', () => {
       it('should handle empty/blank inputs', () => {
         expect(new RHandler().getInputs('test.uri', '').length).toEqual(0);
@@ -905,6 +934,35 @@ describe('services', () => {
           type: 'data',
           path: '"test.gz"',
         });
+      });
+      it('should retrieve URL inputs for download.file', () => {
+        let inputs = new RHandler().getInputs(
+          'test.uri',
+          'download.file("https://example.com/data.csv", "data/raw.csv")',
+        );
+        expect(inputs.length).toEqual(1);
+        expect(inputs[0]).toMatchObject({
+          id: 'download.file - "https://example.com/data.csv"',
+          type: 'data',
+          path: '"https://example.com/data.csv"',
+        });
+
+        inputs = new RHandler().getInputs(
+          'test.uri',
+          'utils::download.file(destfile = "local.csv", url = "https://example.com/data.csv")',
+        );
+        expect(inputs.length).toEqual(1);
+        expect(inputs[0]).toMatchObject({
+          id: 'download.file - "https://example.com/data.csv"',
+          type: 'data',
+          path: '"https://example.com/data.csv"',
+        });
+
+        inputs = new RHandler().getInputs(
+          'test.uri',
+          '# download.file("https://example.com/data.csv", "data/raw.csv")',
+        );
+        expect(inputs.length).toEqual(0);
       });
     });
     describe('getLibraryId', () => {

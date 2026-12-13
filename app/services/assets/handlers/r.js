@@ -269,14 +269,29 @@ export default class RHandler extends BaseCodeHandler {
       });
     }
 
-    // TODO: URLs
+    // URLs
     // https://stat.ethz.ch/R-manual/R-devel/library/utils/html/download.file.html
+    const downloadMatches = [
+      ...text.matchAll(/^[^#]*?(?:utils::)?download\.file\s*\(([\s\S]*?)\)\s*$/gm),
+    ];
+    for (let index = 0; index < downloadMatches.length; index++) {
+      const match = downloadMatches[index];
+      const path = this.resolveFileArgument(match[1], 'url', 1);
+      if (!path) {
+        continue;
+      }
+      inputs.push({
+        id: `download.file - ${path}`,
+        type: Constants.DependencyType.DATA,
+        path,
+      });
+    }
 
     // Base R connections
     // https://stat.ethz.ch/R-manual/R-devel/library/base/html/connections.html
     // TODO: Handle 'open=' parameter
     const fileMatches = [
-      ...text.matchAll(/^[^#]*?(file|url|gzfile|bzfile|xzfile|unz|fifo)\s*\(([\s\S]*?)\)\s*$/gm),
+      ...text.matchAll(/^[^#]*?(?<!\.)\b(file|url|gzfile|bzfile|xzfile|unz|fifo)\s*\(([\s\S]*?)\)\s*$/gm),
     ];
     for (let index = 0; index < fileMatches.length; index++) {
       const match = fileMatches[index];
@@ -379,7 +394,7 @@ export default class RHandler extends BaseCodeHandler {
     // https://stat.ethz.ch/R-manual/R-devel/library/base/html/connections.html
     // TODO: Handle 'open=' parameter
     const fileMatches = [
-      ...text.matchAll(/^[^#]*?(file|url|gzfile|bzfile|xzfile|unz|fifo)\s*\(([\s\S]*?)\)\s*$/gm),
+      ...text.matchAll(/^[^#]*?(?<!\.)\b(file|url|gzfile|bzfile|xzfile|unz|fifo)\s*\(([\s\S]*?)\)\s*$/gm),
     ];
     for (let index = 0; index < fileMatches.length; index++) {
       const match = fileMatches[index];
@@ -396,6 +411,24 @@ export default class RHandler extends BaseCodeHandler {
           path,
         });
       }
+    }
+
+    // URLs
+    // https://stat.ethz.ch/R-manual/R-devel/library/utils/html/download.file.html
+    const downloadMatches = [
+      ...text.matchAll(/^[^#]*?(?:utils::)?download\.file\s*\(([\s\S]*?)\)\s*$/gm),
+    ];
+    for (let index = 0; index < downloadMatches.length; index++) {
+      const match = downloadMatches[index];
+      const path = this.resolveFileArgument(match[1], 'destfile', 2);
+      if (!path) {
+        continue;
+      }
+      outputs.push({
+        id: `download.file - ${path}`,
+        type: Constants.DependencyType.DATA,
+        path,
+      });
     }
 
     // We also want to consider conventions beyond what is in the code.  If the code file is an Rmd,
