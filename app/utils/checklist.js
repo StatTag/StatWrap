@@ -547,9 +547,7 @@ export default class ChecklistUtil {
       asset.type === Constants.AssetType.FILE &&
       asset.contentTypes.includes(Constants.AssetContentType.CODE)
     ) {
-      const lastSep = asset.uri.lastIndexOf(path.sep);
-      const fileName = asset.uri.substring(lastSep + 1);
-      const ext = fileName.split('.').pop();
+      const ext = AssetUtil.getExtensionFromUri(asset.uri).toLowerCase();
 
       if (ext) {
         AssetsConfig.contentTypes.forEach((contentType) => {

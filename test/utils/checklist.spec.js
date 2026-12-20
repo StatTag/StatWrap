@@ -37,6 +37,29 @@ describe('utils', () => {
         });
       });
 
+      it('should handle uppercase and mixed-case code file extensions', () => {
+        const languages = {
+          R: ['R', 'Rmd', 'RNW'],
+          Python: ['PY', 'Py3'],
+          SAS: ['SAS'],
+          Stata: ['DO', 'Ado'],
+          HTML: ['HTML', 'Htm'],
+        };
+        Object.keys(languages).forEach((lang) => {
+          languages[lang].forEach((ext) => {
+            expect(
+              ChecklistUtil.findProjectLanguagesAndDependencies({
+                type: Constants.AssetType.FILE,
+                contentTypes: [Constants.AssetContentType.CODE],
+                uri: `path/to/file.${ext}`,
+              }),
+            ).toEqual({
+              [lang]: [],
+            });
+          });
+        });
+      });
+
       it('should return empty result for non-code assets (data, documentation)', () => {
         expect(
           ChecklistUtil.findProjectLanguagesAndDependencies({
