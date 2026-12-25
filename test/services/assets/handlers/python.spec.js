@@ -463,6 +463,27 @@ describe('services', () => {
           path: "'test.tmp'",
         });
       });
+      it('should detect the mode for standard IO open when it is a keyword argument', () => {
+        let outputs = new PythonHandler().getOutputs('test.uri', 'f = open("test.dat", mode="w")');
+        expect(outputs.length).toEqual(1);
+        expect(outputs[0]).toMatchObject({
+          id: 'open - "test.dat"',
+          type: 'data',
+          path: '"test.dat"',
+        });
+        outputs = new PythonHandler().getOutputs(
+          'test.uri',
+          "with open('test.tmp', encoding='utf-8', mode = 'a') as f:",
+        );
+        expect(outputs.length).toEqual(1);
+        expect(outputs[0]).toMatchObject({
+          id: "open - 'test.tmp'",
+          type: 'data',
+          path: "'test.tmp'",
+        });
+        outputs = new PythonHandler().getOutputs('test.uri', 'f = open("test.dat", mode="r")');
+        expect(outputs.length).toEqual(0);
+      });
       it('should handle multiple IO open statements in a single string', () => {
         const libraries = new PythonHandler().getOutputs(
           'test.uri',
@@ -605,6 +626,25 @@ describe('services', () => {
           type: 'data',
           path: "'test.dat'",
         });
+      });
+      it('should detect the mode for standard IO open when it is a keyword argument', () => {
+        let inputs = new PythonHandler().getInputs('test.uri', 'f = open("test.dat", mode="rb")');
+        expect(inputs.length).toEqual(1);
+        expect(inputs[0]).toMatchObject({
+          id: 'open - "test.dat"',
+          type: 'data',
+          path: '"test.dat"',
+        });
+        inputs = new PythonHandler().getInputs(
+          'test.uri',
+          'f = open("test.dat", encoding="utf-8")',
+        );
+        expect(inputs.length).toEqual(1);
+        inputs = new PythonHandler().getInputs(
+          'test.uri',
+          "with open('test.tmp', encoding='utf-8', mode = 'w') as f:",
+        );
+        expect(inputs.length).toEqual(0);
       });
       it('should handle multiple IO open statements in a single string', () => {
         const libraries = new PythonHandler().getInputs(
