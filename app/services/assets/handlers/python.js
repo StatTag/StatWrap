@@ -37,6 +37,25 @@ export default class PythonHandler extends BaseCodeHandler {
     return id;
   }
 
+  /**
+   * Find the mode string passed to a Python open() call.
+   * The mode can be the second positional argument (open("a.txt", "w")) or the
+   * mode keyword argument, which can appear anywhere (open("a.txt", mode="w")).
+   * @param {string} argsText The text of the call after the file path, up to the closing parenthesis
+   * @returns {string|null} The mode string, or null if no mode was given
+   */
+  getOpenMode(argsText) {
+    if (!argsText) {
+      return null;
+    }
+    const keywordMatch = argsText.match(/\bmode\s*=\s*['"]([^'"]*)['"]/);
+    if (keywordMatch) {
+      return keywordMatch[1];
+    }
+    const positionalMatch = argsText.match(/^\s*,\s*['"]([^'"]*)['"]/);
+    return positionalMatch ? positionalMatch[1] : null;
+  }
+
   getInputs(uri, text) {
     const inputs = [];
     if (!text || text.trim() === '') {
@@ -72,14 +91,12 @@ export default class PythonHandler extends BaseCodeHandler {
     }
 
     const fileMatches = [
-      ...text.matchAll(
-        /(open)\s*\(\s*(['"]{1,}\s*?[\s\S]+?['"]{1,})[\s,]*(['"]{1,}[\s\S]+?['"]{1,})?[\s\S]*?\)/gim,
-      ),
+      ...text.matchAll(/(open)\s*\(\s*(['"]{1,}\s*?[\s\S]+?['"]{1,})([^)]*)\)/gim),
     ];
     for (let index = 0; index < fileMatches.length; index++) {
       const match = fileMatches[index];
       const path = match[2].trim();
-      const mode = match[3];
+      const mode = this.getOpenMode(match[3]);
       const isOutput = !mode || mode.match(/[r]/);
       if (isOutput) {
         inputs.push({
@@ -130,14 +147,12 @@ export default class PythonHandler extends BaseCodeHandler {
     }
 
     const fileMatches = [
-      ...text.matchAll(
-        /^[^#]*?(open)\s*\(\s*(['"]{1,}\s*?[\s\S]+?['"]{1,})[\s,]*(['"]{1,}[\s\S]+?['"]{1,})?[\s\S]*?\)/gm,
-      ),
+      ...text.matchAll(/^[^#]*?(open)\s*\(\s*(['"]{1,}\s*?[\s\S]+?['"]{1,})([^)]*)\)/gm),
     ];
     for (let index = 0; index < fileMatches.length; index++) {
       const match = fileMatches[index];
       const path = match[2].trim();
-      const mode = match[3];
+      const mode = this.getOpenMode(match[3]);
       const isOutput = mode && mode.match(/[xaw+]/);
       if (isOutput) {
         outputs.push({
